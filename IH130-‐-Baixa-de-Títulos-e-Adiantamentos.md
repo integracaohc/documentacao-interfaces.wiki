@@ -26,45 +26,151 @@ Atualmente, a tecnologia   utilizada é em Golang.
 
 
 2. Consulta utilizada na IH130 para obter as baixas que serão lidas da view: 
-
-`select
+```
+select
 nr_titulo,
 nr_seq_baixa,
 nr_sequencia
-from tasy.hc_ih_130_3 where ie_situacao_integracao = :col1 `
+from tasy.hc_ih_130_3 where ie_situacao_integracao = :col1
+```
 
 3. Abaixo o sql necessário para preencher as informações dos itens da baixa: 
+```
+select h.cd_company,
+h.dt_movimento,
+h.vl_movimento,
+h.nr_titulo_sap,
+h.mes_contabil,
+h.cd_conta_contabil,
+h.cd_centro_custo,
+h.entry_key,
+h.ie_moeda,
+h.ds_tipo_documento,
+h.ie_tipo_titulo
+h.ie_adiantamento, 
+h.nr_cpf_cnpj
+from tasy.HC_IH_130_3_V h where nr_titulo = :col1 and nr_seq_baixa_titulo = :col2 and nr_sequencia = :col3
+```
 
-> `select h.cd_company, `
-`h.dt_movimento,`
-`h.vl_movimento,`
-`h.nr_titulo_sap,`
-`h.mes_contabil,`
-`h.cd_conta_contabil,`
-`h.cd_centro_custo,`
-`h.entry_key,`
-`h.ie_moeda,`
-`h.ds_tipo_documento,`
-`h.ie_tipo_titulo`
-`h.ie_adiantamento, `
-`h.nr_cpf_cnpj`
-`from tasy.HC_IH_130_3_V h where nr_titulo = :col1 and nr_seq_baixa_titulo = :col2 and nr_sequencia = :col3 `
+4. Consulta para atualização de Status: 
+```
+update tasy.hc_ih_130_3
+set ie_situacao_integracao = :col1, dt_integracao = sysdate
+where NR_TITULO = :col2 and NR_SEQ_BAIXA = :col3 and NR_SEQUENCIA = :col4
+```
 
+5. Tabela hc_ih_130:
+
+| Banco | Data type | Descrição |
+| --- | --- | --- |
+| NR_TITULO  | NUMBER(10,0)  | Numero da baixa de compra ou da ordem de compra, dependendo da IE_TIPO  |
+| NR_SEQ_BAIXA  | NUMBER(10,0)  | Número sequência da baixa |
+| NR_SEQUENCIA   | NUMBER(5,0)  | Número sequência que representa a quantidade de disparos de um mesmo dado  |
+| DT_INTEGRACAO   | DATE   | Data em que foi enviado para o SAP  |
+| IE_SITUACAO_INTEGRACAO   | VARCHAR2(1 BYTE)   | 1 = Aguardando envio; 2 = Efetuando envio; 3 = Envio efetuado; 9 = Erro no envio  |
+| CD_TRANSACAO   | VARCHAR2(40 BYTE)   | Transação informada pela integração, após o envio  |
+| NR_DOC_SAP   | VARCHAR2(40 BYTE)   |  |
  
+# Baixa de adiantamento 
 
- 
+# Exemplos de payloads gerados para o Barramento
 
-    Consulta para atualização de Status: 
+* Baixa de título:
+```
+"transactionId": "d9dc2ad2-4de9-4002-8b2a-4d8cd08d374d", 
+        "Payload": { 
+            "reference": "3227407", 
+            "currency": "BRL", 
+            "fiscalMonth": 2, 
+            "documentDate": "2025-02-18", 
+            "companyId": "1000", 
+            "documentType": "HI", 
+            "movementType": "PF", 
+            "referenceDocumentNumber": "", 
+            "documentHeaderText": "", 
+            "totalValue": false, 
+            "accountingDocument": 1800182317, 
+            "clientCode": "99999999999", 
+            "items": [ 
+                { 
+                    "entryKey": 40, 
+                    "incomeAmount": 610.69, 
+                    "deliveryDate": "2025-02-18", 
+                    "assignment": "3227407/400902", 
+                    "accountingAccount": "1110101007", 
+                    "costCenter": "" 
+                } 
+            ] 
+        }
+```
 
-update tasy.hc_ih_130_3 
+* Baixa de adiantamento são necessários dois disparos:
+1°
+```
+"transactionId": "58877269-0925-4033-a27a-ebfd5d719b6d", 
+        "Payload": { 
+            "reference": "376431", 
+            "currency": "BRL", 
+            "fiscalMonth": 2, 
+            "documentDate": "2025-02-17", 
+            "companyId": "2200", 
+            "documentType": "HI", 
+            "movementType": "PF", 
+            "referenceDocumentNumber": "", 
+            "documentHeaderText": "", 
+            "totalValue": false, 
+            "accountingDocument": 0, 
+            "clientCode": "04951967979", 
+            "items": [ 
+               { 
+                    "entryKey": 40, 
+                    "incomeAmount": 1865, 
+                    "deliveryDate": "2025-02-17", 
+                    "assignment": "376431/137454", 
+                    "accountingAccount": "1110201005", 
+                    "costCenter": "" 
+                } 
+            ] 
+        }
+```
 
-set ie_situacao_integracao = :col1, dt_integracao = sysdate 
+2°
+```
+"transactionId": "a6d58a5b-9928-4854-9c0f-1473b5d68bf3", 
+        "Payload": { 
+            "reference": "204905", 
+            "currency": "BRL", 
+            "fiscalMonth": 2, 
+            "documentDate": "2025-02-17", 
+            "companyId": "2200", 
+            "documentType": "HI", 
+            "movementType": "PF", 
+            "referenceDocumentNumber": "", 
+            "documentHeaderText": "", 
+            "totalValue": false, 
+            "accountingDocument": 1400053085, 
+            "advanceType": "A", 
+            "clientCode": "04951967979", 
+            "items": [ 
+                { 
+                    "entryKey": 50, 
+                    "incomeAmount": 1865, 
+                    "deliveryDate": "2025-02-17", 
+                    "assignment": "204905/137454", 
+                    "accountingAccount": "1110201005", 
+                    "costCenter": "" 
+                } 
+            ] 
+        }
+```
 
-where NR_TITULO = :col2 and NR_SEQ_BAIXA = :col3 and NR_SEQUENCIA = :col4 
+# Considerações 
+Os campos devem ser exatamente como criados na view para que não ocorra falhas na integração. Qualquer necessidade de alteração deverá comunicar o DBA do sistema origem para correção; 
 
- 
+# Resultados esperados 
+Adequação da integração usando o modelo da HC. 
 
- 
+# Ações corretivas 
+Quaisquer divergências de valores devem ser levadas para correção quando identificadas. 
 
-    Tabela hc_ih_130: 
- 
+
