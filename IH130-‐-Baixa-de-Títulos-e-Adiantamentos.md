@@ -120,7 +120,7 @@ where NR_TITULO = :col2 and NR_SEQ_BAIXA = :col3 and NR_SEQUENCIA = :col4
             "documentHeaderText": "", 
             "totalValue": false, 
             "accountingDocument": 0, 
-            "clientCode": "04951967979", 
+            "clientCode": "99999999999", 
             "items": [ 
                { 
                     "entryKey": 40, 
@@ -150,7 +150,7 @@ where NR_TITULO = :col2 and NR_SEQ_BAIXA = :col3 and NR_SEQUENCIA = :col4
             "totalValue": false, 
             "accountingDocument": 1400053085, 
             "advanceType": "A", 
-            "clientCode": "04951967979", 
+            "clientCode": "99999999999", 
             "items": [ 
                 { 
                     "entryKey": 50, 
